@@ -623,6 +623,21 @@ def build_html(articles: list[dict], feed_stats: list[dict], skipped_paid: int, 
     background: #f8fafc; border-bottom: 1px solid var(--line);
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
   }}
+  .page-controls {{
+    padding: 9px 16px; display: flex; align-items: center; justify-content: flex-end;
+    gap: 8px; border-bottom: 1px solid var(--line); background: #fff; font-size: 12.5px; color: var(--ink-2);
+  }}
+  .page-controls select {{
+    height: 30px; border: 1px solid #cbd5e1; border-radius: 7px; padding: 0 7px;
+    background: #fff; color: var(--ink); font-size: 12.5px;
+  }}
+  .page-btn {{
+    height: 30px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 7px;
+    background: #fff; color: var(--ink-2); font-size: 12.5px; cursor: pointer;
+  }}
+  .page-btn:hover:not(:disabled) {{ background: #f1f5f9; }}
+  .page-btn:disabled {{ opacity: .45; cursor: not-allowed; }}
+  #pageInfo {{ min-width: 72px; text-align: center; color: var(--muted); }}
   .queue-pill {{
     background: var(--success-soft); color: var(--success); border: 1px solid #a7f3d0;
     padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: 12px;
@@ -807,6 +822,17 @@ def build_html(articles: list[dict], feed_stats: list[dict], skipped_paid: int, 
       <span id="shownInfo">显示 0 / {len(articles)} 篇</span>
       <span class="queue-pill" id="queuePill">已模拟勾选「翻译稿件并注入CMS」：0 篇</span>
     </div>
+    <div class="page-controls">
+      <label for="pageSize">每页</label>
+      <select id="pageSize" aria-label="每页显示条数">
+        <option value="20" selected>20 条</option>
+        <option value="50">50 条</option>
+        <option value="100">100 条</option>
+      </select>
+      <button class="page-btn" id="prevPage" type="button">上一页</button>
+      <span id="pageInfo">第 1 / 1 页</span>
+      <button class="page-btn" id="nextPage" type="button">下一页</button>
+    </div>
     <div class="table-scroll">
       <table>
         <thead>
@@ -875,9 +901,15 @@ const els = {{
   modalClose: document.getElementById('modalClose'),
   modalCancel: document.getElementById('modalCancel'),
   modalConfirm: document.getElementById('modalConfirm'),
+  pageSize: document.getElementById('pageSize'),
+  prevPage: document.getElementById('prevPage'),
+  nextPage: document.getElementById('nextPage'),
+  pageInfo: document.getElementById('pageInfo'),
 }};
 
 let activeItem = null;
+let currentPage = 1;
+let pageSize = 20;
 
 function esc(s) {{
   return String(s || '').replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]));
@@ -1023,16 +1055,24 @@ function render() {{
     return true;
   }});
 
-  els.info.textContent = `显示 ${{rows.length}} / ${{DATA.length}} 篇`;
+  const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * pageSize;
+  const visibleRows = rows.slice(start, start + pageSize);
+  const end = rows.length ? Math.min(start + visibleRows.length, rows.length) : 0;
+  els.info.textContent = rows.length ? `显示 ${{start + 1}}-${{end}} / ${{rows.length}} 篇（总计 ${{DATA.length}}）` : `显示 0 / 0 篇（总计 ${{DATA.length}}）`;
+  els.pageInfo.textContent = `第 ${{currentPage}} / ${{totalPages}} 页`;
+  els.prevPage.disabled = currentPage <= 1;
+  els.nextPage.disabled = currentPage >= totalPages;
   saveQueue();
-  els.tbody.innerHTML = rows.map((d, i) => {{
+  els.tbody.innerHTML = visibleRows.map((d, i) => {{
     const queued = queuedUrls.has(d.url);
     const mainTitle = d.title_zh || d.title;
     const origSub = d.title_zh ? `<div class="title-orig">原文：${{esc(d.title)}}</div>` : '';
     const spCls = 'sp-' + d.sport;
     const tmCls = d.team.startsWith('其它') ? 'b-none' : 'b-team';
     return `<tr class="${{queued ? 'selected-row' : ''}}">
-      <td style="color:#94a3b8;font-weight:600;">${{i+1}}</td>
+      <td style="color:#94a3b8;font-weight:600;">${{start + i + 1}}</td>
       <td>
         <div class="source-wrap">
           <span class="source-name">${{esc(d.site)}}</span>
@@ -1069,16 +1109,34 @@ function render() {{
   els.tbody.querySelectorAll('.full-translate-toggle').forEach(toggle => toggle.addEventListener('click', e => e.stopPropagation()));
 }}
 
-els.sport.addEventListener('change', () => {{ syncCascadingFilters(true); render(); }});
-els.league.addEventListener('change', () => {{ syncCascadingFilters(false); render(); }});
-els.team.addEventListener('change', render);
-els.site.addEventListener('change', render);
-els.lang.addEventListener('change', render);
-els.q.addEventListener('input', render);
+function resetPage() {{ currentPage = 1; }}
+
+els.sport.addEventListener('change', () => {{ resetPage(); syncCascadingFilters(true); render(); }});
+els.league.addEventListener('change', () => {{ resetPage(); syncCascadingFilters(false); render(); }});
+els.team.addEventListener('change', () => {{ resetPage(); render(); }});
+els.site.addEventListener('change', () => {{ resetPage(); render(); }});
+els.lang.addEventListener('change', () => {{ resetPage(); render(); }});
+els.q.addEventListener('input', () => {{ resetPage(); render(); }});
 els.reset.addEventListener('click', () => {{
+  resetPage();
   els.q.value = ''; els.sport.value = ''; els.site.value = ''; els.lang.value = '';
   syncCascadingFilters(true);
   render();
+}});
+els.pageSize.addEventListener('change', () => {{
+  pageSize = Number(els.pageSize.value) || 20;
+  resetPage();
+  render();
+}});
+els.prevPage.addEventListener('click', () => {{
+  if (currentPage > 1) {{ currentPage -= 1; render(); }}
+}});
+els.nextPage.addEventListener('click', () => {{
+  const q = els.q.value.trim().toLowerCase();
+  const sp = els.sport.value, lg = els.league.value, tm = els.team.value;
+  const st = els.site.value, ln = els.lang.value;
+  const count = DATA.filter(d => (!sp || d.sport === sp) && (!lg || d.league === lg) && (!tm || d.team.split(' / ').includes(tm)) && (!st || d.site === st) && (!ln || d.lang === ln) && (!q || ((d.title_zh || '') + ' ' + d.title + ' ' + d.site + ' ' + d.sport + ' ' + d.league + ' ' + d.team).toLowerCase().includes(q))).length;
+  if (currentPage < Math.ceil(count / pageSize)) {{ currentPage += 1; render(); }}
 }});
 
 syncCascadingFilters(true);
