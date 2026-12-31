@@ -516,11 +516,11 @@ def build_html(articles: list[dict], feed_stats: list[dict], skipped_paid: int, 
   }}
   * {{ box-sizing: border-box; }}
   body {{
-    margin: 0; padding: 20px 16px 56px;
+    margin: 0; padding: 12px 8px 56px;
     background: var(--bg); color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   }}
-  .wrap {{ max-width: 1420px; margin: 0 auto; }}
+  .wrap {{ width: 100%; max-width: none; margin: 0; }}
 
   /* Hero Header */
   .hero {{
@@ -608,8 +608,8 @@ def build_html(articles: list[dict], feed_stats: list[dict], skipped_paid: int, 
     background: var(--success-soft); color: var(--success); border: 1px solid #a7f3d0;
     padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: 12px;
   }}
-  .table-scroll {{ overflow-x: auto; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: 13px; }}
+  .table-scroll {{ width: 100%; overflow-x: auto; }}
+  table {{ width: 100%; min-width: 1560px; border-collapse: collapse; font-size: 13px; }}
   th, td {{ padding: 13px 12px; border-bottom: 1px solid #eef2f6; text-align: left; vertical-align: top; }}
   th {{
     background: #f1f5f9; color: #1e293b; font-weight: 700; font-size: 12.5px;
