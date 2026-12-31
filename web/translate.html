@@ -6,10 +6,10 @@
   <title>全文翻译</title>
   <style>
     :root { color-scheme: light; font-family: Inter,system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
-    body { margin:0; background:#f1f5f9; color:#172033; }
-    .wrap { max-width:980px; margin:0 auto; padding:28px 18px 60px; }
-    .card { background:#fff; border:1px solid #dbe3ef; border-radius:16px; box-shadow:0 8px 30px #0f172a12; padding:24px; }
-    h1 { margin:0 0 8px; font-size:26px; line-height:1.35; }
+    body { margin:0; background:#eef3f8; color:#172033; }
+    .wrap { max-width:1120px; margin:0 auto; padding:28px 18px 60px; }
+    .card { background:#fff; border:1px solid #dbe3ef; border-radius:18px; box-shadow:0 10px 34px #0f172a14; padding:28px 32px; }
+    h1 { margin:0 0 8px; font-size:28px; line-height:1.35; }
     .meta { color:#64748b; font-size:13px; line-height:1.8; }
     .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin:20px 0; }
     button { padding:10px 15px; border:0; border-radius:9px; background:#2563eb; color:white; font-weight:700; cursor:pointer; }
@@ -17,9 +17,18 @@
     button:disabled { opacity:.55; cursor:wait; }
     .notice { padding:12px 14px; border-radius:10px; background:#fff7ed; color:#9a3412; font-size:13px; line-height:1.6; }
     .status { margin:14px 0; color:#475569; font-size:13px; }
-    .article { margin-top:20px; padding-top:20px; border-top:1px solid #e2e8f0; }
-    .article h2 { margin:0 0 12px; font-size:22px; }
-    .article-body { white-space:pre-wrap; line-height:1.9; font-size:16px; }
+    .article { margin-top:22px; padding-top:22px; border-top:1px solid #e2e8f0; }
+    .article h2 { margin:0 0 12px; font-size:22px; line-height:1.5; }
+    .source-card { background:#f8fafc; border:1px solid #e5eaf1; border-radius:12px; padding:16px 18px; }
+    .draft-tag { display:inline-block; margin-bottom:10px; padding:4px 9px; border-radius:999px; background:#fff1f2; color:#be123c; font-size:12px; font-weight:700; }
+    .result-title { font-size:30px !important; color:#0f172a; }
+    .lead { margin:4px 0 20px; color:#475569; font-size:16px; line-height:1.9; }
+    .cover { margin:0 0 24px; }
+    .cover img { display:block; width:100%; max-height:520px; object-fit:cover; border-radius:12px; background:#e2e8f0; }
+    .cover figcaption { margin-top:7px; color:#94a3b8; font-size:12px; }
+    .article-body { line-height:2; font-size:17px; color:#1e293b; }
+    .article-body p { margin:0 0 20px; }
+    .source-line { margin-top:26px; padding-top:14px; border-top:1px solid #e2e8f0; color:#64748b; font-size:13px; line-height:1.8; }
     a { color:#2563eb; }
     code { background:#f1f5f9; padding:2px 5px; border-radius:4px; }
   </style>
@@ -66,7 +75,17 @@ async function loadArticle() {
   if (!article) { setStatus('当前文章不在本次缓存中，请先刷新 RSS 列表。'); return; }
   document.title = `翻译全文｜${article.title_zh || article.title}`;
   document.getElementById('meta').innerHTML = `${esc(article.site)} · ${esc(article.lang)} · ${esc(article.sport)} → ${esc(article.league)} · <a href="${esc(article.url)}" target="_blank" rel="noopener">打开原文</a>`;
-  sourceEl.innerHTML = `<h2>${esc(article.title_zh || article.title)}</h2><div class="meta">原文标题：${esc(article.title)}<br>RSS 摘要：${esc(article.desc || '暂无摘要')}</div>`;
+  sourceEl.innerHTML = `<div class="source-card"><h2>${esc(article.title_zh || article.title)}</h2><div class="meta">原文标题：${esc(article.title)}<br>RSS 摘要：${esc(article.desc || '暂无摘要')}</div></div>`;
+}
+
+function safeUrl(value) {
+  try { const u = new URL(String(value || '')); return /^https?:$/.test(u.protocol) ? u.href : ''; }
+  catch (_) { return ''; }
+}
+
+function paragraphHtml(value) {
+  return String(value || '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+    .map(p => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
 }
 
 translateBtn.addEventListener('click', async () => {
@@ -81,8 +100,10 @@ translateBtn.addEventListener('click', async () => {
     const payload = await resp.json().catch(() => ({}));
     if (!resp.ok) throw new Error(payload.error || `接口返回 HTTP ${resp.status}`);
     const out = payload.translation || payload;
+    const imageUrl = safeUrl(payload.image_url || out.image_url);
+    const imageHtml = imageUrl ? `<figure class="cover"><img src="${esc(imageUrl)}" alt="${esc(out.title_zh || article.title)}" loading="lazy"><figcaption>原文首图</figcaption></figure>` : '';
     resultEl.hidden = false;
-    resultEl.innerHTML = `<h2>${esc(out.title_zh || out.title || '中文译文')}</h2><div class="meta">${esc(out.summary_zh || out.summary || '')}</div><div class="article-body">${esc(out.body_zh || out.body || out.text || '接口未返回正文')}</div>`;
+    resultEl.innerHTML = `<div class="draft-tag">翻译稿 · 仅供预览</div><h2 class="result-title">${esc(out.title_zh || out.title || '中文译文')}</h2><div class="lead">${esc(out.summary_zh || out.summary || '')}</div>${imageHtml}<div class="article-body">${paragraphHtml(out.body_zh || out.body || out.text || '接口未返回正文')}</div><div class="source-line">来源：${esc(article.site || '')} · <a href="${esc(safeUrl(article.url))}" target="_blank" rel="noopener">查看原文</a></div>`;
     bumpDailyCount();
     setStatus('翻译完成。当前仅展示译文，不会自动写入或发布 CMS。');
   } catch (e) { setStatus(`翻译失败：${e.message}`); }
