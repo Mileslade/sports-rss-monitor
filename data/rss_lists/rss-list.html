@@ -182,11 +182,23 @@
     border-color: #059669; background: #059669; color: #fff;
   }
   .btn-cms.queued:hover { background: #047857; border-color: #047857; }
-  .translate-cell { min-width: 246px; }
-  .full-translate { display: flex; align-items: center; gap: 5px; margin: 0 0 7px; color: #475569; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .translate-cell { min-width: 390px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .full-translate { display: inline-flex; align-items: center; gap: 4px; margin: 0; color: #475569; font-size: 11.5px; font-weight: 600; cursor: pointer; }
   .full-translate input { width: 14px; height: 14px; accent-color: #2563eb; cursor: pointer; }
-  .btn-translate { display: inline-block; margin: 0 0 7px; padding: 6px 9px; border-radius: 7px; background: #eff6ff; color: #1d4ed8; font-size: 11.5px; font-weight: 700; text-decoration: none; border: 1px solid #bfdbfe; }
+  .btn-translate { display: inline-block; padding: 6px 9px; border-radius: 7px; background: #eff6ff; color: #1d4ed8; font-size: 11.5px; font-weight: 700; text-decoration: none; border: 1px solid #bfdbfe; }
   .btn-translate:hover { background: #dbeafe; }
+  .translate-cell .btn-cms { margin: 0; padding: 6px 9px; font-size: 11.5px; }
+
+  /* 每列轻量色带：保留白底可读性，同时快速区分信息类型。 */
+  th:nth-child(1), td:nth-child(1) { background: #f8fafc; }
+  th:nth-child(2), td:nth-child(2) { background: #eff6ff; }
+  th:nth-child(3), td:nth-child(3) { background: #f5f3ff; }
+  th:nth-child(4), td:nth-child(4) { background: #fffbeb; }
+  th:nth-child(5), td:nth-child(5) { background: #ecfdf5; }
+  th:nth-child(6), td:nth-child(6) { background: #ecfeff; }
+  th:nth-child(7), td:nth-child(7) { background: #fff7ed; }
+  th:nth-child(8), td:nth-child(8) { background: #fff1f2; }
+  tbody tr:hover td { filter: brightness(0.985); }
 
   details {
     background: var(--card); border: 1px solid var(--line); border-radius: 12px;
@@ -508,8 +520,7 @@ function render() {
       <td style="color:#94a3b8;font-weight:600;">${i+1}</td>
       <td>
         <div class="source-wrap">
-          <span class="source-name source-${esc(d.lang)}">${esc(d.site)}</span>
-          <span class="lang-chip lang-${esc(d.lang)}">${esc(d.lang)}</span>
+          <span class="source-name">${esc(d.site)}</span>
         </div>
       </td>
       <td class="time" title="北京时间：${esc(d.pub_cst)}">
@@ -525,9 +536,9 @@ function render() {
       <td><span class="badge ${tmCls}">${esc(d.team)}</span></td>
       <td class="translate-cell">
         <label class="full-translate"><input type="checkbox" class="full-translate-toggle" data-idx="${DATA.indexOf(d)}" ${queued && fullTranslateUrls.has(d.url) ? 'checked' : ''} />翻译全文</label>
-        <a class="btn-translate" href="translate.html?url=${encodeURIComponent(d.url)}" target="_blank" rel="noopener">打开全文翻译页</a>
+        <a class="btn-translate" href="translate.html?url=${encodeURIComponent(d.url)}" target="_blank" rel="noopener">打开翻译页</a>
         <button class="btn-cms ${queued ? 'queued' : ''}" data-idx="${DATA.indexOf(d)}">
-          ${queued ? '✓ 已模拟加入待处理' : '翻译稿件并注入CMS'}
+          ${queued ? '✓ 已加入待处理' : '翻译并注入CMS'}
         </button>
       </td>
     </tr>`;
