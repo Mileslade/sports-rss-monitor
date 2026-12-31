@@ -33,7 +33,7 @@
       <button id="translateBtn">开始实际翻译</button>
       <button id="backBtn" class="secondary">返回监控列表</button>
     </div>
-    <div class="notice">翻译接口由后台安全保存 API Key，当前页面不需要填写 API Key。测试阶段每天最多允许成功翻译 20 篇。</div>
+    <div class="notice">翻译接口由后台安全保存 API Key，当前页面不需要填写 API Key。测试阶段每天最多允许成功翻译 5 篇。</div>
     <div id="status" class="status"></div>
     <section id="source" class="article"></section>
     <section id="result" class="article" hidden></section>
@@ -49,7 +49,7 @@ const params = new URLSearchParams(location.search);
 const sourceUrl = params.get('url') || '';
 let article = null;
 const translateEndpoint = window.SPORTS_TRANSLATE_ENDPOINT || '';
-const dailyLimit = 20;
+const dailyLimit = 5;
 const dayKey = `sports_full_translate_${new Date().toISOString().slice(0, 10)}`;
 
 function dailyCount() { return Number(localStorage.getItem(dayKey) || '0'); }

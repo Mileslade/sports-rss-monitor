@@ -17,7 +17,7 @@ RSS 列表中的“打开全文翻译页”会打开 `translate.html?url=...`。
 - `ALLOWED_ORIGIN`（填 GitHub Pages 地址）
 - `GEMINI_MODEL`（可不填，默认 `gemini-3.1-flash-lite`）
 
-把 Worker URL 写入 `web/translate-config.js` 的 `SPORTS_TRANSLATE_ENDPOINT` 后重新发布，用户即可点击按钮直接翻译，无需再输入接口地址或 API Key。测试阶段前端每天最多成功翻译 20 篇；当前只展示译文，不会自动写入或发布 CMS。
+把 Worker URL 写入 `web/translate-config.js` 的 `SPORTS_TRANSLATE_ENDPOINT` 后重新发布，用户即可点击按钮直接翻译，无需再输入接口地址或 API Key。测试阶段前端每天最多成功翻译 5 篇；当前只展示译文，不会自动写入或发布 CMS。
 
 ## 中文标题
 
