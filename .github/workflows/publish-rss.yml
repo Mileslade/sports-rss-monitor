@@ -3,8 +3,8 @@ name: Publish sports RSS monitor
 on:
   workflow_dispatch:
   schedule:
-    # 每 15 分钟执行一次，避开整点高峰；GitHub 使用 UTC。
-    - cron: "7,22,37,52 * * * *"
+    # 每 5 分钟执行一次，GitHub 使用 UTC；GitHub Actions 可能因高峰延迟，属于准实时。
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: write

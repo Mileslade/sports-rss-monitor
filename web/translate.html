@@ -12,7 +12,6 @@
     h1 { margin:0 0 8px; font-size:26px; line-height:1.35; }
     .meta { color:#64748b; font-size:13px; line-height:1.8; }
     .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin:20px 0; }
-    input { flex:1 1 420px; min-width:240px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; }
     button { padding:10px 15px; border:0; border-radius:9px; background:#2563eb; color:white; font-weight:700; cursor:pointer; }
     button.secondary { background:#e2e8f0; color:#334155; }
     button:disabled { opacity:.55; cursor:wait; }
@@ -31,20 +30,17 @@
     <h1>翻译全文</h1>
     <div id="meta" class="meta">正在加载文章信息…</div>
     <div class="toolbar">
-      <input id="endpoint" placeholder="填入翻译接口地址（例如 Cloudflare Worker /translate）">
-      <input id="token" type="password" placeholder="接口令牌（如已配置）">
       <button id="translateBtn">开始实际翻译</button>
       <button id="backBtn" class="secondary">返回监控列表</button>
     </div>
-    <div class="notice">当前页面不会把 API Key 写入网页。首次使用需要配置一个安全的翻译接口；配置完成后，点击“开始实际翻译”才会调用模型。</div>
+    <div class="notice">翻译接口由后台安全保存 API Key，当前页面不需要填写 API Key。测试阶段每天最多允许成功翻译 20 篇。</div>
     <div id="status" class="status"></div>
     <section id="source" class="article"></section>
     <section id="result" class="article" hidden></section>
   </div>
 </main>
+<script src="translate-config.js"></script>
 <script>
-const endpoint = document.getElementById('endpoint');
-const token = document.getElementById('token');
 const translateBtn = document.getElementById('translateBtn');
 const statusEl = document.getElementById('status');
 const sourceEl = document.getElementById('source');
@@ -52,9 +48,12 @@ const resultEl = document.getElementById('result');
 const params = new URLSearchParams(location.search);
 const sourceUrl = params.get('url') || '';
 let article = null;
+const translateEndpoint = window.SPORTS_TRANSLATE_ENDPOINT || '';
+const dailyLimit = 20;
+const dayKey = `sports_full_translate_${new Date().toISOString().slice(0, 10)}`;
 
-endpoint.value = localStorage.getItem('sports_translate_endpoint') || '';
-token.value = sessionStorage.getItem('sports_translate_token') || '';
+function dailyCount() { return Number(localStorage.getItem(dayKey) || '0'); }
+function bumpDailyCount() { localStorage.setItem(dayKey, String(dailyCount() + 1)); }
 
 function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function setStatus(s) { statusEl.textContent = s; }
@@ -72,21 +71,19 @@ async function loadArticle() {
 
 translateBtn.addEventListener('click', async () => {
   if (!article) return;
-  const api = endpoint.value.trim();
-  if (!api) { setStatus('请先填写翻译接口地址。'); endpoint.focus(); return; }
-  localStorage.setItem('sports_translate_endpoint', api);
-  sessionStorage.setItem('sports_translate_token', token.value);
+  if (!translateEndpoint) { setStatus('翻译后台尚未部署，当前页面没有可用的翻译服务。'); return; }
+  if (dailyCount() >= dailyLimit) { setStatus(`测试阶段每日最多翻译 ${dailyLimit} 篇，今日额度已用完。`); return; }
   translateBtn.disabled = true;
   setStatus('正在抓取正文并调用翻译模型，请稍候…');
   try {
     const headers = {'Content-Type':'application/json'};
-    if (token.value.trim()) headers.Authorization = `Bearer ${token.value.trim()}`;
-    const resp = await fetch(api, {method:'POST', headers, body:JSON.stringify({article})});
+    const resp = await fetch(translateEndpoint, {method:'POST', headers, body:JSON.stringify({article})});
     const payload = await resp.json().catch(() => ({}));
     if (!resp.ok) throw new Error(payload.error || `接口返回 HTTP ${resp.status}`);
     const out = payload.translation || payload;
     resultEl.hidden = false;
     resultEl.innerHTML = `<h2>${esc(out.title_zh || out.title || '中文译文')}</h2><div class="meta">${esc(out.summary_zh || out.summary || '')}</div><div class="article-body">${esc(out.body_zh || out.body || out.text || '接口未返回正文')}</div>`;
+    bumpDailyCount();
     setStatus('翻译完成。当前仅展示译文，不会自动写入或发布 CMS。');
   } catch (e) { setStatus(`翻译失败：${e.message}`); }
   finally { translateBtn.disabled = false; }

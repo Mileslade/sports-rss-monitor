@@ -772,7 +772,7 @@ def build_html(articles: list[dict], feed_stats: list[dict], skipped_paid: int, 
       <h1>全球体育官方 RSS 实时监控台</h1>
       <p class="sub">
         覆盖 <strong>45 个官方媒体 RSS 频道</strong>（足球 / 篮球 / 网球 / 高尔夫，不含俱乐部官网）· 北京时间 <strong>{since_dt.strftime('%Y-%m-%d %H:%M')}</strong> 起 · 已过滤付费与非体育资讯<br/>
-        策略：<strong>未选中仅译标题</strong> · 选中「翻译稿件并注入CMS」后调用 <strong>ChatGPT</strong> 精翻全文并准备写入草稿（当前仅字面模拟，不产生费用、不实际灌入）<br/>
+        策略：<strong>未选中仅译标题</strong> · 点击「翻译全文」后调用后台翻译服务生成译文（当前只展示译文，不自动写入 CMS）<br/>
         抓取时间：{fetched_at.strftime('%Y-%m-%d %H:%M:%S')}（北京时间 UTC+8） · 导出：<a href="rss_articles_since_2000.csv">CSV 表格</a> ｜ <a href="rss_articles_since_2000.json">JSON 数据</a>
       </p>
     </div>
@@ -1120,9 +1120,12 @@ def save_outputs(articles: list[dict], feed_stats: list[dict], skipped_paid: int
     translate_template = PROJECT_ROOT / "web" / "translate.html"
     if translate_template.exists():
         shutil.copy2(translate_template, OUT_DIR / "translate.html")
+    translate_config = PROJECT_ROOT / "web" / "translate-config.js"
+    if translate_config.exists():
+        shutil.copy2(translate_config, OUT_DIR / "translate-config.js")
 
     if SHARE_DIR.exists():
-        for name in ("index.html", "rss-list.html", "rss_articles_since_2000.csv", "rss_articles_since_2000.json", "translate.html"):
+        for name in ("index.html", "rss-list.html", "rss_articles_since_2000.csv", "rss_articles_since_2000.json", "translate.html", "translate-config.js"):
             try:
                 shutil.copy2(OUT_DIR / name, SHARE_DIR / name)
             except OSError as exc:
