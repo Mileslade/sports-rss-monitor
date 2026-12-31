@@ -1,0 +1,48 @@
+{
+  "_comment": "欧洲体育资讯 → 中文 统一术语表（可随时增补，翻译与审校阶段都会挂载）",
+  "teams": {
+    "Barça": "巴萨",
+    "FC Barcelona": "巴塞罗那",
+    "F.C. Barcelona": "巴塞罗那",
+    "Real Madrid": "皇马",
+    "Madrid": "皇马",
+    "Atlético de Madrid": "马竞",
+    "Manchester City": "曼城",
+    "Bayern": "拜仁",
+    "PSG": "巴黎圣日耳曼"
+  },
+  "nicknames": {
+    "blaugrana": "红蓝军团",
+    "azulgrana": "红蓝军团",
+    "culé": "巴萨球迷/巴萨",
+    "culés": "巴萨球迷",
+    "merengue": "白衣军团",
+    "blanco": "白衣军团",
+    "blancos": "白衣军团",
+    "los blancos": "皇马",
+    "dar calabazas": "拒绝/婉拒"
+  },
+  "players_and_people": {
+    "Rodri Hernández": "罗德里·埃尔南德斯",
+    "Rodri": "罗德里",
+    "Hansi Flick": "汉斯·弗里克",
+    "Lamine Yamal": "拉明·亚马尔",
+    "Pedri": "佩德里"
+  },
+  "competitions_and_awards": {
+    "Balón de Oro": "金球奖",
+    "Mundial": "世界杯",
+    "Mundial de 2026": "2026年世界杯",
+    "LaLiga": "西甲",
+    "Champions League": "欧冠",
+    "Copa del Rey": "国王杯"
+  },
+  "media_sources": {
+    "Mundo Deportivo": "《世界体育报》",
+    "Sport": "《每日体育报》",
+    "Marca": "《马卡报》",
+    "AS": "《阿斯报》",
+    "L'Équipe": "《队报》",
+    "Bild": "《图片报》"
+  }
+}

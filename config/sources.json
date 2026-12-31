@@ -1,0 +1,70 @@
+{
+  "_comment": "已实测可用的 45 个主流体育媒体官方 RSS 频道（不含俱乐部官网；覆盖足球/篮球/网球/高尔夫，6 大语种）",
+  "version": "2026-12-30",
+  "poll_interval_minutes": 5,
+  "since_default_cst": "2026-12-30T20:00:00+08:00",
+  "sources": [
+    {"site": "BBC Sport", "lang": "EN", "sport_hint": "足球", "league_hint": "", "etag": false, "url": "https://feeds.bbci.co.uk/sport/football/rss.xml"},
+    {"site": "BBC Sport", "lang": "EN", "sport_hint": "网球", "league_hint": "", "etag": false, "url": "https://feeds.bbci.co.uk/sport/tennis/rss.xml"},
+    {"site": "BBC Sport", "lang": "EN", "sport_hint": "篮球", "league_hint": "", "etag": false, "url": "https://feeds.bbci.co.uk/sport/basketball/rss.xml"},
+    {"site": "BBC Sport", "lang": "EN", "sport_hint": "高尔夫", "league_hint": "", "etag": false, "url": "https://feeds.bbci.co.uk/sport/golf/rss.xml"},
+
+    {"site": "Sky Sports", "lang": "EN", "sport_hint": "足球", "league_hint": "", "etag": false, "url": "https://www.skysports.com/rss/12040"},
+    {"site": "Sky Sports", "lang": "EN", "sport_hint": "网球", "league_hint": "", "etag": false, "url": "https://www.skysports.com/rss/12110"},
+    {"site": "Sky Sports", "lang": "EN", "sport_hint": "高尔夫", "league_hint": "", "etag": false, "url": "https://www.skysports.com/rss/12176"},
+
+    {"site": "CBS Sports", "lang": "EN", "sport_hint": "篮球", "league_hint": "NBA", "etag": true, "url": "https://www.cbssports.com/rss/headlines/nba/"},
+    {"site": "CBS Sports", "lang": "EN", "sport_hint": "足球", "league_hint": "", "etag": true, "url": "https://www.cbssports.com/rss/headlines/soccer/"},
+    {"site": "CBS Sports", "lang": "EN", "sport_hint": "高尔夫", "league_hint": "", "etag": true, "url": "https://www.cbssports.com/rss/headlines/golf/"},
+
+    {"site": "Yahoo Sports", "lang": "EN", "sport_hint": "篮球", "league_hint": "NBA", "etag": false, "url": "https://sports.yahoo.com/nba/rss/"},
+    {"site": "Yahoo Sports", "lang": "EN", "sport_hint": "足球", "league_hint": "", "etag": false, "url": "https://sports.yahoo.com/soccer/rss/"},
+    {"site": "Yahoo Sports", "lang": "EN", "sport_hint": "高尔夫", "league_hint": "", "etag": false, "url": "https://sports.yahoo.com/golf/rss/"},
+
+    {"site": "Eurohoops", "lang": "EN", "sport_hint": "篮球", "league_hint": "欧篮联/ACB", "etag": true, "url": "https://www.eurohoops.net/feed/"},
+
+    {"site": "Mundo Deportivo（世界体育报）", "lang": "ES", "sport_hint": "足球", "league_hint": "", "etag": true, "url": "https://www.mundodeportivo.com/rss/futbol/fc-barcelona.xml"},
+    {"site": "Mundo Deportivo（世界体育报）", "lang": "ES", "sport_hint": "篮球", "league_hint": "", "etag": true, "url": "https://www.mundodeportivo.com/rss/baloncesto.xml"},
+    {"site": "Mundo Deportivo（世界体育报）", "lang": "ES", "sport_hint": "网球", "league_hint": "", "etag": true, "url": "https://www.mundodeportivo.com/rss/tenis.xml"},
+    {"site": "Mundo Deportivo（世界体育报）", "lang": "ES", "sport_hint": "高尔夫", "league_hint": "", "etag": true, "url": "https://www.mundodeportivo.com/rss/golf.xml"},
+
+    {"site": "Marca（马卡报）", "lang": "ES", "sport_hint": "足球", "league_hint": "西甲", "etag": false, "url": "https://e00-marca.uecdn.es/rss/futbol/primera-division.xml"},
+    {"site": "Marca（马卡报）", "lang": "ES", "sport_hint": "篮球", "league_hint": "", "etag": false, "url": "https://e00-marca.uecdn.es/rss/baloncesto.xml"},
+    {"site": "Marca（马卡报）", "lang": "ES", "sport_hint": "网球", "league_hint": "", "etag": false, "url": "https://e00-marca.uecdn.es/rss/tenis.xml"},
+    {"site": "Marca（马卡报）", "lang": "ES", "sport_hint": "高尔夫", "league_hint": "", "etag": false, "url": "https://e00-marca.uecdn.es/rss/golf.xml"},
+
+    {"site": "AS（阿斯报）", "lang": "ES", "sport_hint": "足球", "league_hint": "", "etag": true, "url": "https://feeds.as.com/mrss-s/pages/as/site/as.com/section/futbol/portada/"},
+    {"site": "AS（阿斯报）", "lang": "ES", "sport_hint": "篮球", "league_hint": "", "etag": true, "url": "https://feeds.as.com/mrss-s/pages/as/site/as.com/section/baloncesto/portada/"},
+    {"site": "AS（阿斯报）", "lang": "ES", "sport_hint": "网球", "league_hint": "", "etag": true, "url": "https://feeds.as.com/mrss-s/pages/as/site/as.com/section/tenis/portada/"},
+
+    {"site": "El País Deportes（国家报）", "lang": "ES", "sport_hint": "综合/待识别", "league_hint": "", "etag": true, "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/deportes/portada"},
+    {"site": "El Mundo Deportes（世界报）", "lang": "ES", "sport_hint": "综合/待识别", "league_hint": "", "etag": false, "url": "https://e00-elmundo.uecdn.es/elmundodeporte/rss/portada.xml"},
+
+    {"site": "L'Équipe（队报）", "lang": "FR", "sport_hint": "足球", "league_hint": "", "etag": true, "url": "https://dwh.lequipe.fr/api/edito/rss?path=/Football/"},
+    {"site": "L'Équipe（队报）", "lang": "FR", "sport_hint": "篮球", "league_hint": "", "etag": true, "url": "https://dwh.lequipe.fr/api/edito/rss?path=/Basket/"},
+    {"site": "L'Équipe（队报）", "lang": "FR", "sport_hint": "高尔夫", "league_hint": "", "etag": true, "url": "https://dwh.lequipe.fr/api/edito/rss?path=/Golf/"},
+
+    {"site": "RMC Sport", "lang": "FR", "sport_hint": "足球", "league_hint": "", "etag": true, "url": "https://rmcsport.bfmtv.com/rss/football/"},
+    {"site": "RMC Sport", "lang": "FR", "sport_hint": "篮球", "league_hint": "", "etag": true, "url": "https://rmcsport.bfmtv.com/rss/basket/"},
+    {"site": "RMC Sport", "lang": "FR", "sport_hint": "网球", "league_hint": "", "etag": true, "url": "https://rmcsport.bfmtv.com/rss/tennis/"},
+    {"site": "RMC Sport", "lang": "FR", "sport_hint": "高尔夫", "league_hint": "", "etag": true, "url": "https://rmcsport.bfmtv.com/rss/golf/"},
+
+    {"site": "Foot Mercato", "lang": "FR", "sport_hint": "足球", "league_hint": "转会市场", "etag": false, "url": "https://www.footmercato.net/flux-rss"},
+
+    {"site": "Kicker（踢球者）", "lang": "DE", "sport_hint": "足球", "league_hint": "", "etag": false, "url": "https://newsfeed.kicker.de/news/fussball"},
+    {"site": "Kicker（踢球者）", "lang": "DE", "sport_hint": "篮球", "league_hint": "", "etag": false, "url": "https://newsfeed.kicker.de/news/basketball"},
+    {"site": "Kicker（踢球者）", "lang": "DE", "sport_hint": "网球", "league_hint": "", "etag": false, "url": "https://newsfeed.kicker.de/news/tennis"},
+
+    {"site": "Bild（图片报）", "lang": "DE", "sport_hint": "其他体育", "league_hint": "", "etag": true, "url": "https://www.bild.de/feed/sport.xml"},
+
+    {"site": "Transfermarkt（德转）", "lang": "DE", "sport_hint": "足球", "league_hint": "转会市场", "etag": false, "url": "https://www.transfermarkt.de/rss/news"},
+
+    {"site": "Record（记录报）", "lang": "PT", "sport_hint": "足球", "league_hint": "", "etag": false, "url": "https://www.record.pt/rss"},
+
+    {"site": "ge（巴西环球体育）", "lang": "PT", "sport_hint": "足球", "league_hint": "巴甲", "etag": true, "url": "https://ge.globo.com/rss/ge/futebol/"},
+    {"site": "ge（巴西环球体育）", "lang": "PT", "sport_hint": "篮球", "league_hint": "", "etag": true, "url": "https://ge.globo.com/rss/ge/basquete/"},
+
+    {"site": "Corriere dello Sport（罗马体育报）", "lang": "IT", "sport_hint": "足球", "league_hint": "意甲", "etag": true, "url": "https://www.corrieredellosport.it/rss/calcio"},
+    {"site": "Tuttosport（都灵体育报）", "lang": "IT", "sport_hint": "足球", "league_hint": "意甲", "etag": true, "url": "https://www.tuttosport.com/rss/calcio"}
+  ]
+}

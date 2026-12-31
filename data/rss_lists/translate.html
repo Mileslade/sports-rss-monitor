@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>全文翻译</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter,system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+    body { margin:0; background:#f1f5f9; color:#172033; }
+    .wrap { max-width:980px; margin:0 auto; padding:28px 18px 60px; }
+    .card { background:#fff; border:1px solid #dbe3ef; border-radius:16px; box-shadow:0 8px 30px #0f172a12; padding:24px; }
+    h1 { margin:0 0 8px; font-size:26px; line-height:1.35; }
+    .meta { color:#64748b; font-size:13px; line-height:1.8; }
+    .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin:20px 0; }
+    input { flex:1 1 420px; min-width:240px; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; }
+    button { padding:10px 15px; border:0; border-radius:9px; background:#2563eb; color:white; font-weight:700; cursor:pointer; }
+    button.secondary { background:#e2e8f0; color:#334155; }
+    button:disabled { opacity:.55; cursor:wait; }
+    .notice { padding:12px 14px; border-radius:10px; background:#fff7ed; color:#9a3412; font-size:13px; line-height:1.6; }
+    .status { margin:14px 0; color:#475569; font-size:13px; }
+    .article { margin-top:20px; padding-top:20px; border-top:1px solid #e2e8f0; }
+    .article h2 { margin:0 0 12px; font-size:22px; }
+    .article-body { white-space:pre-wrap; line-height:1.9; font-size:16px; }
+    a { color:#2563eb; }
+    code { background:#f1f5f9; padding:2px 5px; border-radius:4px; }
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <div class="card">
+    <h1>翻译全文</h1>
+    <div id="meta" class="meta">正在加载文章信息…</div>
+    <div class="toolbar">
+      <input id="endpoint" placeholder="填入翻译接口地址（例如 Cloudflare Worker /translate）">
+      <input id="token" type="password" placeholder="接口令牌（如已配置）">
+      <button id="translateBtn">开始实际翻译</button>
+      <button id="backBtn" class="secondary">返回监控列表</button>
+    </div>
+    <div class="notice">当前页面不会把 API Key 写入网页。首次使用需要配置一个安全的翻译接口；配置完成后，点击“开始实际翻译”才会调用模型。</div>
+    <div id="status" class="status"></div>
+    <section id="source" class="article"></section>
+    <section id="result" class="article" hidden></section>
+  </div>
+</main>
+<script>
+const endpoint = document.getElementById('endpoint');
+const token = document.getElementById('token');
+const translateBtn = document.getElementById('translateBtn');
+const statusEl = document.getElementById('status');
+const sourceEl = document.getElementById('source');
+const resultEl = document.getElementById('result');
+const params = new URLSearchParams(location.search);
+const sourceUrl = params.get('url') || '';
+let article = null;
+
+endpoint.value = localStorage.getItem('sports_translate_endpoint') || '';
+token.value = sessionStorage.getItem('sports_translate_token') || '';
+
+function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function setStatus(s) { statusEl.textContent = s; }
+
+async function loadArticle() {
+  if (!sourceUrl) { setStatus('缺少文章 URL，请从 RSS 列表点击“打开全文翻译页”。'); return; }
+  const r = await fetch('rss_articles_since_2000.json');
+  const data = await r.json();
+  article = (data.articles || []).find(x => x.url === sourceUrl);
+  if (!article) { setStatus('当前文章不在本次缓存中，请先刷新 RSS 列表。'); return; }
+  document.title = `翻译全文｜${article.title_zh || article.title}`;
+  document.getElementById('meta').innerHTML = `${esc(article.site)} · ${esc(article.lang)} · ${esc(article.sport)} → ${esc(article.league)} · <a href="${esc(article.url)}" target="_blank" rel="noopener">打开原文</a>`;
+  sourceEl.innerHTML = `<h2>${esc(article.title_zh || article.title)}</h2><div class="meta">原文标题：${esc(article.title)}<br>RSS 摘要：${esc(article.desc || '暂无摘要')}</div>`;
+}
+
+translateBtn.addEventListener('click', async () => {
+  if (!article) return;
+  const api = endpoint.value.trim();
+  if (!api) { setStatus('请先填写翻译接口地址。'); endpoint.focus(); return; }
+  localStorage.setItem('sports_translate_endpoint', api);
+  sessionStorage.setItem('sports_translate_token', token.value);
+  translateBtn.disabled = true;
+  setStatus('正在抓取正文并调用翻译模型，请稍候…');
+  try {
+    const headers = {'Content-Type':'application/json'};
+    if (token.value.trim()) headers.Authorization = `Bearer ${token.value.trim()}`;
+    const resp = await fetch(api, {method:'POST', headers, body:JSON.stringify({article})});
+    const payload = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(payload.error || `接口返回 HTTP ${resp.status}`);
+    const out = payload.translation || payload;
+    resultEl.hidden = false;
+    resultEl.innerHTML = `<h2>${esc(out.title_zh || out.title || '中文译文')}</h2><div class="meta">${esc(out.summary_zh || out.summary || '')}</div><div class="article-body">${esc(out.body_zh || out.body || out.text || '接口未返回正文')}</div>`;
+    setStatus('翻译完成。当前仅展示译文，不会自动写入或发布 CMS。');
+  } catch (e) { setStatus(`翻译失败：${e.message}`); }
+  finally { translateBtn.disabled = false; }
+});
+document.getElementById('backBtn').addEventListener('click', () => location.href = 'rss-list.html');
+loadArticle().catch(e => setStatus(`加载失败：${e.message}`));
+</script>
+</body>
+</html>

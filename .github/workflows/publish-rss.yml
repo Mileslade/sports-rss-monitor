@@ -1,0 +1,55 @@
+name: Publish sports RSS monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 每 15 分钟执行一次，避开整点高峰；GitHub 使用 UTC。
+    - cron: "7,22,37,52 * * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install monitor dependency
+        run: python -m pip install -r requirements-monitor.txt
+
+      - name: Build latest RSS page
+        shell: bash
+        run: |
+          SINCE=$(python - <<'PY'
+          from datetime import datetime, timedelta, timezone
+          cst = timezone(timedelta(hours=8))
+          print((datetime.now(cst) - timedelta(hours=24)).isoformat(timespec="minutes"))
+          PY
+          )
+          PYTHONIOENCODING=utf-8 python scripts/fetch_rss_dashboard.py --since "$SINCE" --proxy ""
+          touch data/rss_lists/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: data/rss_lists
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
