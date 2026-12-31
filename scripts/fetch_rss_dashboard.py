@@ -1085,12 +1085,14 @@ def save_outputs(articles: list[dict], feed_stats: list[dict], skipped_paid: int
 
     html_path = OUT_DIR / "rss-list.html"
     build_html(articles, feed_stats, skipped_paid, skipped_non_sports, since_dt, fetched_at, html_path)
+    # GitHub Pages 默认从 index.html 提供根地址入口，同时保留 rss-list.html 直链。
+    shutil.copy2(html_path, OUT_DIR / "index.html")
     translate_template = PROJECT_ROOT / "web" / "translate.html"
     if translate_template.exists():
         shutil.copy2(translate_template, OUT_DIR / "translate.html")
 
     if SHARE_DIR.exists():
-        for name in ("rss-list.html", "rss_articles_since_2000.csv", "rss_articles_since_2000.json", "translate.html"):
+        for name in ("index.html", "rss-list.html", "rss_articles_since_2000.csv", "rss_articles_since_2000.json", "translate.html"):
             try:
                 shutil.copy2(OUT_DIR / name, SHARE_DIR / name)
             except OSError as exc:
