@@ -9,7 +9,7 @@
     {"site": "BBC Sport", "lang": "EN", "sport_hint": "篮球", "league_hint": "", "etag": false, "url": "https://feeds.bbci.co.uk/sport/basketball/rss.xml"},
     {"site": "BBC Sport", "lang": "EN", "sport_hint": "高尔夫", "league_hint": "", "etag": false, "url": "https://feeds.bbci.co.uk/sport/golf/rss.xml"},
 
-    {"site": "Sky Sports", "lang": "EN", "sport_hint": "足球", "league_hint": "", "etag": false, "url": "https://www.skysports.com/rss/12040"},
+    {"site": "Sky Sports", "lang": "EN", "sport_hint": "综合/待识别", "league_hint": "", "etag": false, "url": "https://www.skysports.com/rss/12040"},
     {"site": "Sky Sports", "lang": "EN", "sport_hint": "网球", "league_hint": "", "etag": false, "url": "https://www.skysports.com/rss/12110"},
     {"site": "Sky Sports", "lang": "EN", "sport_hint": "高尔夫", "league_hint": "", "etag": false, "url": "https://www.skysports.com/rss/12176"},
 

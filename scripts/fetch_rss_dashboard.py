@@ -59,8 +59,11 @@ TAXONOMY: dict[str, list[str]] = {
     "高尔夫": [
         "PGA美巡赛", "DP世界巡回赛", "LIV高尔夫", "四大满贯", "高尔夫综合",
     ],
+    "板球": [
+        "板球国际赛",
+    ],
     "其他体育": [
-        "NFL橄榄球", "DEL冰球", "飞镖世锦赛", "飞镖综合", "板球国际赛", "冬季两项/雪上", "F1/MotoGP", "综合其他",
+        "NFL橄榄球", "DEL冰球", "飞镖世锦赛", "飞镖综合", "冬季两项/雪上", "F1/MotoGP", "综合其他",
     ],
 }
 
@@ -305,9 +308,10 @@ def is_paid_item(title: str, desc: str, link: str, categories: list[str], extra_
     return None
 
 
-def classify(title: str, desc: str, categories: list[str], sport_hint: str, league_hint: str) -> tuple[str, str, str]:
-    primary = " | ".join([title, " ".join(categories)])
+def classify(title: str, desc: str, categories: list[str], sport_hint: str, league_hint: str, url: str = "") -> tuple[str, str, str]:
+    primary = " | ".join([title, " ".join(categories), url])
     blob = primary + " | " + desc
+    cricket_signal = r"/cricket/|\bcricket\b|\bbatting\b|\bbatter\b|\bbowler\b|\bspinner\b|\bwicket\b|\binnings\b|\btest match\b|\bdeciding test\b|\bcape town test\b|\bashes\b|\bodi\b|\bt20\b|\bipl\b"
 
     # Step 1: 严格判定「大项」
     sport = sport_hint
@@ -318,7 +322,9 @@ def classify(title: str, desc: str, categories: list[str], sport_hint: str, leag
             sport = "网球"
         elif re.search(r"\bbaloncesto\b|\bbasket(ball)?\b|\bnba\b|\beuroleague\b|\beuroliga\b|\bacb\b|\bbasquete\b|\blakers\b|\bceltics\b|\bwarriors\b", primary, re.I):
             sport = "篮球"
-        elif re.search(r"\bnfl\b|\brugby\b|\bdel[- ]|\beis-l[öo]wen\b|\beishockey\b|\bdarts\b|\bdardos\b|\bbiathlon\b|\bskispringen\b|\bcricket\b|\bf1\b|\bformula\s*1\b|\bfórmula\s*1\b|\bmotogp\b|\bverstappen\b|\balonso\b|\bhamilton\b", primary, re.I):
+        elif re.search(cricket_signal, primary, re.I):
+            sport = "板球"
+        elif re.search(r"\bnfl\b|\brugby\b|\bdel[- ]|\beis-l[öo]wen\b|\beishockey\b|\bdarts\b|\bdardos\b|\bbiathlon\b|\bskispringen\b|\bf1\b|\bformula\s*1\b|\bfórmula\s*1\b|\bmotogp\b|\bverstappen\b|\balonso\b|\bhamilton\b", primary, re.I):
             sport = "其他体育"
         elif re.search(r"\bfútbol\b|\bfutbol\b|\bfootball\b|\bfußball\b|\bfussball\b|\bfutebol\b|\bsoccer\b|\blaliga\b|\bpremier\s+league\b|\bbundesliga\b|\bligue\s*1\b|\bserie\s*a\b|\bchampions\b|\bbarça\b|\breal\s+madrid\b|\bbayern\b|\bpsg\b|\bhertha\b|\bunion[- ]|\bhsv\b|\bcottbus\b|\btransfer|\bfichaje|\bmercato\b", blob, re.I):
             sport = "足球"
@@ -330,8 +336,8 @@ def classify(title: str, desc: str, categories: list[str], sport_hint: str, leag
         # 即使来自足球频道，若标题明确是高尔夫/网球/篮球/飞镖/板球等，也自动纠正大项
         if re.search(r"\bdarts\b|\bdarts-wm\b|\bdardos\b", primary, re.I):
             sport = "其他体育"
-        elif re.search(r"\bcricket\b|\bbatting\b|\bcape\s+town\s+test\b", primary, re.I):
-            sport = "其他体育"
+        elif re.search(cricket_signal, primary, re.I):
+            sport = "板球"
         elif re.search(r"\bf1\b|\bformula\s*1\b|\bfórmula\s*1\b|\bmotogp\b|\bverstappen\b", primary, re.I):
             sport = "其他体育"
 
@@ -416,6 +422,21 @@ def classify(title: str, desc: str, categories: list[str], sport_hint: str, leag
         if not league:
             league = "高尔夫综合"
 
+    elif sport == "板球":
+        cricket_teams = [
+            ("英格兰板球队", r"\bengland\b|英格兰"),
+            ("南非板球队", r"\bsouth africa\b|南非"),
+            ("印度板球队", r"\bindia\b|印度"),
+            ("澳大利亚板球队", r"\baustralia\b|澳大利亚"),
+            ("巴基斯坦板球队", r"\bpakistan\b|巴基斯坦"),
+            ("新西兰板球队", r"\bnew zealand\b|新西兰"),
+            ("斯里兰卡板球队", r"\bsri lanka\b|斯里兰卡"),
+        ]
+        for name, pat in cricket_teams:
+            if re.search(pat, blob, re.I) and name not in teams:
+                teams.append(name)
+        league = "板球国际赛"
+
     else:  # 其他体育
         sport = "其他体育"
         if re.search(r"\bnfl\b", blob, re.I):
@@ -426,8 +447,6 @@ def classify(title: str, desc: str, categories: list[str], sport_hint: str, leag
             league = "飞镖世锦赛"
         elif re.search(r"\bdarts\b|\bdardos\b", blob, re.I):
             league = "飞镖综合"
-        elif re.search(r"\bcricket\b|\bbatting\b|\bcape\s+town\s+test\b", blob, re.I):
-            league = "板球国际赛"
         elif re.search(r"\bbiathlon\b|\bskispringen\b|\bski\b", blob, re.I):
             league = "冬季两项/雪上"
         elif re.search(r"\bf1\b|\bformula\s*1\b|\bfórmula\s*1\b|\bmotogp\b|\bverstappen\b", blob, re.I):
@@ -1130,7 +1149,7 @@ def main() -> int:
         for a in src["articles"]:
             canon = a["url"].split("?")[0].split("#")[0].rstrip("/")
             ov = overrides.get(a["url"], {}) or overrides.get(canon, {})
-            sp, lg, tm = classify(a["title"], a.get("desc", ""), a.get("categories", []), a.get("sport_hint", a["sport"]), "")
+            sp, lg, tm = classify(a["title"], a.get("desc", ""), a.get("categories", []), a.get("sport_hint", a["sport"]), "", a.get("url", ""))
             sp = ov.get("sport", sp)
             lg = ov.get("league", lg)
             tm = ov.get("team", tm)
@@ -1181,7 +1200,7 @@ def main() -> int:
                         if NON_SPORTS_URL_RE.search(it["link"]):
                             total_non_sports += 1
                             continue
-                        sp, lg, tm = classify(it["title"], it["desc"], it["categories"], s["sport_hint"], s.get("league_hint", ""))
+                        sp, lg, tm = classify(it["title"], it["desc"], it["categories"], s["sport_hint"], s.get("league_hint", ""), it["link"])
                         if sp == "非体育":
                             total_non_sports += 1
                             continue
