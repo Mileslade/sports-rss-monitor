@@ -773,7 +773,7 @@ def build_html(articles: list[dict], feed_stats: list[dict], skipped_paid: int, 
       <p class="sub">
         覆盖 <strong>45 个官方媒体 RSS 频道</strong>（足球 / 篮球 / 网球 / 高尔夫，不含俱乐部官网）· 北京时间 <strong>{since_dt.strftime('%Y-%m-%d %H:%M')}</strong> 起 · 已过滤付费与非体育资讯<br/>
         策略：<strong>未选中仅译标题</strong> · 点击「翻译全文」后调用后台翻译服务生成译文（当前只展示译文，不自动写入 CMS）<br/>
-        抓取时间：{fetched_at.strftime('%Y-%m-%d %H:%M:%S')}（北京时间 UTC+8） · 导出：<a href="rss_articles_since_2000.csv">CSV 表格</a> ｜ <a href="rss_articles_since_2000.json">JSON 数据</a>
+        抓取时间：{fetched_at.strftime('%Y-%m-%d %H:%M:%S')}（北京时间 UTC+8） · 页面保持打开时每 5 分钟自动刷新 · 导出：<a href="rss_articles_since_2000.csv">CSV 表格</a> ｜ <a href="rss_articles_since_2000.json">JSON 数据</a>
       </p>
     </div>
     <div class="hero-pills">
@@ -1083,7 +1083,9 @@ els.reset.addEventListener('click', () => {{
 
 syncCascadingFilters(true);
 render();
-setInterval(render, 30000);
+// GitHub Pages receives a newly generated JSON/HTML snapshot every five minutes.
+// Reload the open page at the same cadence so the browser picks up that snapshot.
+setTimeout(() => location.reload(), 300000);
 </script>
 </body>
 </html>
