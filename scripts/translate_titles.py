@@ -25,6 +25,35 @@ def parse_json(text: str):
     return json.loads(text)
 
 
+def resolve_model(client: httpx.Client, api_key: str, requested: str) -> str:
+    """Resolve a model available to this API key; Gemini model availability varies by project."""
+    if requested and requested.lower() not in {"auto", "latest"}:
+        return requested
+    resp = client.get(
+        "https://generativelanguage.googleapis.com/v1beta/models",
+        params={"key": api_key},
+    )
+    resp.raise_for_status()
+    models = resp.json().get("models", [])
+    names = [
+        str(m.get("name", "")).removeprefix("models/")
+        for m in models
+        if "generateContent" in (m.get("supportedGenerationMethods") or [])
+    ]
+    if not names:
+        raise RuntimeError("API Key 没有返回可用的 generateContent 模型")
+    preferred = [
+        "gemini-3.1-flash-lite", "gemini-3-flash", "gemini-2.5-flash",
+        "gemini-2.0-flash", "gemini-1.5-flash", "gemini-3.1-pro", "gemini-2.5-pro",
+    ]
+    lowered = {name.lower(): name for name in names}
+    for wanted in preferred:
+        if wanted in lowered:
+            return lowered[wanted]
+    flash = [name for name in names if "flash" in name.lower()]
+    return sorted(flash or names)[0]
+
+
 def translate_batch(client: httpx.Client, batch: list[dict], api_key: str, model: str) -> dict[str, str]:
     prompt = (
         "把下面体育新闻标题翻译成自然、简洁的简体中文。保留球队、球员、联赛和数字的准确性；"
@@ -68,10 +97,16 @@ def main() -> int:
         print(f"[TITLE] 标题缓存已覆盖 {len(cache)} 条，无需新增调用。")
         return 0
 
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    model = os.getenv("GEMINI_MODEL", "auto").strip()
     batch_size = 40
     translated = 0
     with httpx.Client(timeout=90.0) as client:
+        try:
+            model = resolve_model(client, api_key, model)
+            print(f"[TITLE] 使用可用模型：{model}")
+        except Exception as exc:
+            print(f"[TITLE][WARN] 无法发现可用 Gemini 模型：{type(exc).__name__}: {exc}")
+            return 0
         for start in range(0, len(missing), batch_size):
             batch = missing[start : start + batch_size]
             try:

@@ -15,7 +15,7 @@ RSS 列表中的“打开全文翻译页”会打开 `translate.html?url=...`。
 - `GEMINI_API_KEY`
 - `TRANSLATE_TOKEN`（推荐）
 - `ALLOWED_ORIGIN`（填 GitHub Pages 地址）
-- `GEMINI_MODEL`（按账号可用模型填写）
+- `GEMINI_MODEL`（可不填，默认自动发现当前 API Key 可用模型）
 
 随后在翻译页输入 Worker URL 和令牌，点击“开始实际翻译”。当前只展示译文，不会自动写入或发布 CMS。
 

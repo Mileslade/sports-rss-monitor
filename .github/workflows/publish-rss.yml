@@ -52,7 +52,7 @@ jobs:
           touch data/rss_lists/.nojekyll
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'auto' }}
 
       - name: Persist title translation cache
         if: ${{ success() && hashFiles('data/title_translations.json') != '' }}
